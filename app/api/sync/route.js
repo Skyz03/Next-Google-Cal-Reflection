@@ -2,6 +2,7 @@ import { getSessionUserId } from '@/lib/session.js'
 import { syncGoogleCalendar } from '@/lib/google/sync.js'
 import { syncAppleCalendar } from '@/lib/apple/sync.js'
 import { generateWeeklyReflection, generateMonthlyReflection } from '@/lib/logic/reflect.js'
+import { recategoriseAllEvents } from '@/lib/logic/categorise.js'
 import { EVENTS_CACHE_TAG } from '@/lib/db/queries.js'
 import { revalidateTag } from 'next/cache'
 import { NextResponse } from 'next/server'
@@ -25,6 +26,7 @@ export async function POST() {
       syncGoogleCalendar(userId),
       syncAppleCalendar(userId),
     ])
+    await recategoriseAllEvents(userId)
     await Promise.all([
       generateWeeklyReflection(userId),
       generateMonthlyReflection(userId),
